@@ -42,7 +42,10 @@ export class ScoutClient {
   private readonly timeoutMs: number;
 
   constructor(options: ScoutClientOptions = {}) {
-    this.base = (options.baseUrl ?? "http://localhost:9000").replace(/\/+$/, "") + "/scout";
+    const baseUrl = options.baseUrl ?? "http://localhost:9000";
+    let end = baseUrl.length;
+    while (end > 0 && baseUrl.charCodeAt(end - 1) === 47) end -= 1;
+    this.base = baseUrl.slice(0, end) + "/scout";
     const f = options.fetch ?? globalThis.fetch;
     if (!f) {
       throw new Error("No fetch implementation available; pass options.fetch");

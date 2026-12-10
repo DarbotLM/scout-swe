@@ -5,6 +5,12 @@ export interface A2AClientOptions {
   headers?: Record<string, string>;
 }
 
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end -= 1;
+  return value.slice(0, end);
+}
+
 /**
  * Minimal Agent2Agent client. Resolves a peer's {@link AgentCard} and exchanges
  * {@link A2AMessage} envelopes with it over HTTP JSON-RPC-style endpoints.
@@ -15,7 +21,7 @@ export class A2AClient {
   private readonly headers: Record<string, string>;
 
   constructor(agentBaseUrl: string, options: A2AClientOptions = {}) {
-    this.url = agentBaseUrl.replace(/\/+$/, "");
+    this.url = trimTrailingSlashes(agentBaseUrl);
     const f = options.fetch ?? globalThis.fetch;
     if (!f) throw new Error("No fetch implementation available; pass options.fetch");
     this.doFetch = f;
