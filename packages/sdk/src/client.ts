@@ -29,7 +29,9 @@ export interface ScoutClientOptions {
  * gateway under `/scout`.
  *
  * @example
- * const scout = new ScoutClient({ baseUrl: "https://scout-gateway.example.com" });
+ * const gateway = process.env.SCOUT_GATEWAY;
+ * if (!gateway) throw new Error("SCOUT_GATEWAY is required");
+ * const scout = new ScoutClient({ baseUrl: gateway });
  * const health = await scout.health();
  * const catalog = await scout.catalog();
  */
@@ -40,7 +42,10 @@ export class ScoutClient {
   private readonly timeoutMs: number;
 
   constructor(options: ScoutClientOptions = {}) {
-    this.base = (options.baseUrl ?? "http://localhost:9000").replace(/\/+$/, "") + "/scout";
+    const baseUrl = options.baseUrl ?? "http://localhost:9000";
+    let end = baseUrl.length;
+    while (end > 0 && baseUrl.charCodeAt(end - 1) === 47) end -= 1;
+    this.base = baseUrl.slice(0, end) + "/scout";
     const f = options.fetch ?? globalThis.fetch;
     if (!f) {
       throw new Error("No fetch implementation available; pass options.fetch");
